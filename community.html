@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Read Recipes of Others</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet"/>
+  <style>
+
+  @font-face { font-family: 'Identic'; src: url('fonts/Identic.otf') format('truetype'); }
+  @font-face { font-family: 'Austie'; src: url('fonts/Austie.ttf') format('truetype'); }
+  @font-face { font-family: 'Angel';  src: url('fonts/Angelica.ttf') format('truetype'); }
+  @font-face { font-family: 'Dingle'; src: url('fonts/Dingle.ttf') format('truetype'); }
+  @font-face { font-family: 'Lemon';  src: url('fonts/LemonRose.ttf') format('truetype'); }
+  @font-face { font-family: 'Coffee';  src: url('fonts/ShelterCoffee.otf') format('truetype'); }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:      #432e26;
+    --ink-soft: #ed88a3;
+    --accent:   #f1a1be;
+    --line:     #d4b896;
+  }
+
+  html, body { min-height: 100%; }
+
+  body {
+    background: #968270;
+    background-image:
+      radial-gradient(ellipse at 30% 40%, #3d2a18 0%, transparent 55%),
+      radial-gradient(ellipse at 75% 65%, #1e1208 0%, transparent 55%);
+    min-height: 100vh;
+    font-family: 'Lemon', cursive;
+    color: var(--ink);
+    padding: 48px 32px 64px;
+  }
+
+  /* ── BACK BUTTON ── */
+  .back-btn {
+    position: fixed;
+    top: 20px; left: 24px;
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.42);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 50%;
+    width: 32px; height: 32px;
+    padding: 0;
+    font-size: 16px; line-height: 32px; text-align: center;
+    cursor: pointer;
+    z-index: 100;
+    box-shadow: none;
+    transition: background 0.2s, color 0.2s;
+    text-decoration: none;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .back-btn:hover { background: rgba(255,255,255,0.2); color: rgba(255,255,255,0.75); }
+
+  /* ── PAGE HEADER ── */
+  .site-banner {
+    position: relative;
+    width: 100%;
+    line-height: 0;
+  }
+  .site-banner img {
+    width: 100%;
+    height: auto;
+    display: block;
+    opacity: 0.72;
+  }
+  .site-banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(20,10,5,0.18) 0%, rgba(20,10,5,0.52) 100%);
+    pointer-events: none;
+  }
+  .page-header {
+    position: absolute;
+    bottom: 0;
+    left: 0; right: 0;
+    padding: 0 40px 36px;
+    text-align: center;
+    z-index: 2;
+    margin-bottom: 0;
+  }
+  .site-banner-wrap {
+    position: relative;
+    margin-bottom: 52px;
+  }
+
+  .page-header h1 {
+    font-family: 'Dingle', serif;
+    font-size: clamp(38px, 6vw, 72px);
+    color: #f5e6d0;
+    font-weight: 360;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    text-shadow: 0 2px 18px rgba(0,0,0,0.45);
+  }
+
+
+
+  /* ── RECIPE GRID ── */
+  .recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 28px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* ── RECIPE CARD ── */
+  .card {
+    background: #fdf8f0;
+    border-radius: 3px;
+    padding: 32px 28px 28px;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow:
+      0 2px 8px rgba(0,0,0,0.18),
+      0 8px 24px rgba(0,0,0,0.12);
+    overflow: hidden;
+    /* ruled lines */
+    background-image:
+      repeating-linear-gradient(
+        to bottom,
+        transparent, transparent 31px,
+        #e2d8c6 31px, #e2d8c6 32px
+      );
+  }
+
+  .card:hover {
+    transform: translateY(-5px) rotate(0.3deg);
+    box-shadow:
+      0 8px 20px rgba(0,0,0,0.25),
+      0 16px 40px rgba(0,0,0,0.15);
+  }
+
+
+  /* subtle pin at top */
+  .card::after {
+    content: '';
+    position: absolute;
+    top: 10px; left: 50%;
+    transform: translateX(-50%);
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f1c0c0, #c05050);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+
+  .card-number {
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    opacity: 0.65;
+    margin-bottom: 8px;
+  }
+
+  .card-title {
+    font-family: 'Dingle', serif;
+    font-size: 28px;
+    color: var(--ink);
+    line-height: 1.2;
+    margin-bottom: 18px;
+  }
+
+  .card-preview {
+    font-family: 'Identic', cursive;
+    font-size: 20px;
+    line-height: 1.85;
+    color: #6b4a3a;
+    opacity: 0.9;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+    padding-top: 12px;
+    border-top: 1px dashed #d4b896;
+  }
+
+  .card-author {
+    font-family: 'Dingle', serif;
+    font-size: 16px;
+    color: var(--ink-soft);
+  }
+
+
+  /* ── colour accent strips per card ── */
+  .card.pink  { border-left: 3px solid #f1a1be; }
+  .card.peach { border-left: 3px solid #f4c8b3; background-color: #fef9f0; }
+  .card.sage  { border-left: 3px solid #c9f3d4; background-color: #f4faf5; background-image: repeating-linear-gradient(to bottom, transparent, transparent 31px, #d0e4d8 31px, #d0e4d8 32px); }
+  .card.lilac { border-left: 3px solid #b4a0d0; background-color: #f8f5fd; background-image: repeating-linear-gradient(to bottom, transparent, transparent 31px, #d8d0e8 31px, #d8d0e8 32px); }
+  .card.blue  { border-left: 3px solid #badced; background-color: #f0f8fd; background-image: repeating-linear-gradient(to bottom, transparent, transparent 31px, #c8dce8 31px, #c8dce8 32px); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(30,18,8,0.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    padding: 24px;
+  }
+  .modal-overlay.open { display: flex; animation: mfade 0.3s ease; }
+  @keyframes mfade { from { opacity:0; } to { opacity:1; } }
+
+  .modal-paper {
+    background: #fdf8f0;
+    background-image:
+      repeating-linear-gradient(
+        to bottom,
+        transparent, transparent 31px,
+        #e2d8c6 31px, #e2d8c6 32px
+      );
+    border-radius: 3px;
+    padding: 48px 52px 52px;
+    max-width: 640px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    animation: mup 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    border-left: 3px solid var(--accent);
+  }
+  @keyframes mup {
+    from { transform: translateY(28px) scale(0.95); opacity:0; }
+    to   { transform: none; opacity:1; }
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 14px; right: 14px;
+    background: rgba(255,255,255,0.7);
+    border: none; border-radius: 50%;
+    width: 32px; height: 32px;
+    font-size: 18px;
+    cursor: pointer;
+    color: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .modal-close:hover { background: #fff; }
+
+  .modal-label {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 10px;
+    opacity: 0.7;
+  }
+
+  .modal-title {
+    font-family: 'Dingle', serif;
+    font-size: 40px;
+    color: var(--ink);
+    line-height: 1.15;
+    margin-bottom: 6px;
+  }
+
+  .modal-author {
+    font-family: 'Dingle', serif;
+    font-size: 18px;
+    color: var(--ink-soft);
+    margin-bottom: 28px;
+  }
+
+  .modal-section {
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+    margin-top: 24px;
+  }
+
+  .modal-ings {
+    list-style: none;
+    margin-bottom: 4px;
+  }
+  .modal-ings li {
+    font-family: 'Identic', cursive;
+    font-size: 22px;
+    color: #6b4a3a;
+    line-height: 1.5;
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+  .modal-ings li::before {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.7;
+    flex-shrink: 0;
+    margin-top: 6px;
+  }
+
+  /* ── LOADING / EMPTY STATES ── */
+  .grid-loading {
+    grid-column: 1 / -1;
+    display: flex; gap: 10px; justify-content: center;
+    padding: 80px 0;
+  }
+  .loading-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(245,230,208,0.35);
+    animation: ldot 1.2s infinite ease-in-out both;
+  }
+  .loading-dot:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes ldot {
+    0%, 80%, 100% { transform: scale(0.7); opacity: 0.3; }
+    40%            { transform: scale(1);   opacity: 1; }
+  }
+  .grid-empty {
+    grid-column: 1 / -1; text-align: center;
+    padding: 80px 0;
+    font-family: 'Courier New', monospace; font-size: 11px;
+    color: rgba(245,230,208,0.3); letter-spacing: 0.08em;
+    line-height: 2;
+  }
+  .grid-empty span { color: rgba(245,230,208,0.18); }
+
+  .giscus-divider {
+    margin: 40px -52px 0;
+    border: none;
+    border-top: 1px solid #e2d8c6;
+  }
+  .giscus-lbl {
+    font-family: 'Courier New', monospace;
+    font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: #b09070; margin: 22px 0 16px;
+  }
+  #giscus-wrap { margin: 0 -8px; }
+
+  .modal-body {
+    font-family: 'Identic', cursive;
+    font-size: 22px;
+    line-height: 1.5;
+    color: #6b4a3a;
+  }
+
+  </style>
+</head>
+<body>
+
+<a class="back-btn" href="recipes-for-life.html">←</a>
+
+<div class="site-banner-wrap">
+  <div class="site-banner">
+    <img src="banner.png" alt="banner">
+  </div>
+  <div class="page-header">
+    <h1>Explore recipes of others</h1>
+  </div>
+</div>
+
+<div class="recipe-grid" id="recipe-grid">
+  <div class="grid-loading" id="grid-loading">
+    <div class="loading-dot"></div><div class="loading-dot"></div><div class="loading-dot"></div>
+  </div>
+</div>
+
+<!-- Full-recipe modal -->
+<div class="modal-overlay" id="recipeModal" onclick="closeModal(event)">
+  <div class="modal-paper" id="modalPaper">
+    <button class="modal-close" onclick="document.getElementById('recipeModal').classList.remove('open')">×</button>
+    <div class="modal-label" id="mLabel"></div>
+    <div class="modal-title" id="mTitle"></div>
+    <div class="modal-author" id="mAuthor"></div>
+    <div class="modal-section">ingredients</div>
+    <ul class="modal-ings" id="mIngs"></ul>
+    <div class="modal-section">preparation</div>
+    <div class="modal-body" id="mBody"></div>
+    <hr class="giscus-divider">
+    <div class="giscus-lbl">comments</div>
+    <div id="giscus-wrap"><div class="giscus"></div></div>
+  </div>
+</div>
+
+<script>
+const COLORS = ['pink','peach','sage','lilac','blue'];
+
+/* ── fake recipes (shown immediately while real ones load) ── */
+const FAKE = [
+  {
+    title: 'A Recipe for a Perfect Sunday Morning',
+    user: { login: 'Sofia' },
+    body: `**ingredients**
+- one sunrise, unhurried
+- strong coffee (no alarm)
+- a book you've been meaning to finish
+- warm light through thin curtains
+- nowhere to be until noon
+
+**preparation**
+Begin before the alarm. Let yourself wake to light rather than sound. The key ingredient here is slowness — don't rush it, it will spoil everything.
+
+Take the coffee outside if you can. Sit somewhere comfortable. Read until you lose track of time. The morning will do the rest.`
+  },
+  {
+    title: 'How to Survive a Long Distance Friendship',
+    user: { login: 'Mara' },
+    body: `**ingredients**
+- patience in large quantities
+- voice notes at midnight
+- care packages that smell like home
+- the occasional shared playlist
+- trust that some friendships don't need proximity
+
+**preparation**
+Gather the patience first — more than you think you'll need. Distance doesn't weaken a good friendship; it just changes its texture.
+
+Send voice notes instead of texts when you can. There is something about hearing someone's voice that a message cannot replicate. Remember the time zones. Show up on the hard days, even from far away.`
+  },
+  {
+    title: 'Recipe for First Day Nerves',
+    user: { login: 'Yuki' },
+    body: `**ingredients**
+- one stomach full of butterflies
+- something that makes you feel like yourself
+- a small, achievable goal for the day
+- permission to find it hard
+
+**preparation**
+Take one stomach full of butterflies. Don't try to remove them — let them settle on their own. Wear something that makes you feel like yourself, even if no one else notices.
+
+Set one small goal: learn one person's name, find the bathroom, eat lunch somewhere comfortable. Lower the bar until it's achievable, then clear it.`
+  },
+  {
+    title: 'A Recipe for Midnight Conversations',
+    user: { login: 'Cleo' },
+    body: `**ingredients**
+- the hour after midnight
+- at least two people who trust each other
+- something warm to drink
+- no plan for where the conversation goes
+
+**preparation**
+Best served after 1am. Requires at least two people who trust each other completely. The darkness helps — something about it makes the truth easier to say out loud.
+
+Let the conversation wander. Don't steer it. The best parts arrive when you stop trying to be interesting and simply start being honest.`
+  },
+  {
+    title: 'How to Move to a New City',
+    user: { login: 'Nadia' },
+    body: `**ingredients**
+- less than you think you need in your suitcase
+- willingness to get lost on purpose
+- one place that becomes yours quickly
+- patience with loneliness
+
+**preparation**
+Pack less than you think you need. Leave room in the suitcase for the things you'll collect once you arrive. Take the long route home sometimes — getting lost on purpose is how you find your new favourite street.
+
+Find one place quickly: a café, a bench, a bookshop. Make it yours by returning often enough that they start to recognise you.`
+  },
+  {
+    title: 'Recipe for Getting Over Someone',
+    user: { login: 'Petra' },
+    body: `**ingredients**
+- permission to be sad about it
+- your most honest friend
+- time (more than you want to give)
+- something new to look forward to
+
+**preparation**
+This one takes time — there is no shortcut. Begin with permission: let yourself be sad about it. Cry if you need to. Delete the photos for now, not forever.
+
+Call your most honest friend — not the one who will say what you want to hear, but the one who will say what you need to. Eat properly. Sleep. Begin again slowly.`
+  },
+  {
+    title: 'A Perfect Autumn Walk',
+    user: { login: 'Elise' },
+    body: `**ingredients**
+- an afternoon with no plans
+- the smell of cold air and wet leaves
+- a jacket you no longer need to zip fully
+- no destination in particular
+
+**preparation**
+Leave your phone at home or at least in your pocket. Step into the cold without bracing for it — open yourself to it instead.
+
+Notice the colour of the leaves before they fall. Notice how the light changes earlier. There is nothing to do on an autumn walk except be in it. Let that be enough.`
+  },
+  {
+    title: 'How to Ask for Help',
+    user: { login: 'Seren' },
+    body: `**ingredients**
+- a moment of honesty with yourself
+- one person you trust
+- the words "I'm struggling"
+- the willingness to let someone in
+
+**preparation**
+Start small. You don't have to say everything at once. "I'm struggling" is enough for now — the rest can come later, once you've let someone in through the door.
+
+Choose the right person: someone who listens more than they advise. You don't need solutions yet. You need to not be alone in it.`
+  },
+  {
+    title: 'Recipe for a Solo Dinner',
+    user: { login: 'Petra' },
+    body: `**ingredients**
+- one table, set properly
+- a candle
+- something you actually want to cook
+- your own company, which is better than you think
+
+**preparation**
+Set the table properly. Light a candle. Cook something you actually want, not whatever's easiest. Pour yourself a glass of something nice.
+
+You are good company. The proof is that you never have to perform or explain yourself at a table for one. Eat slowly. Enjoy it.`
+  }
+];
+
+let _fetched = [...FAKE];
+
+function parseBody(body) {
+  body = (body || '').replace(/<!--[\s\S]*?-->/g, '').trim();
+  const ingsMatch = body.match(/\*\*ingredients\*\*\s*\n([\s\S]*?)(?=\n\n\*\*|\n\*\*|$)/i);
+  const prepMatch = body.match(/\*\*preparation\*\*\s*\n([\s\S]*?)$/i);
+  const ingredients = ingsMatch
+    ? ingsMatch[1].split('\n').filter(l => l.trim().startsWith('-')).map(l => l.replace(/^-\s*/, '').trim())
+    : [];
+  const description = prepMatch ? prepMatch[1].trim() : body;
+  return { ingredients, description };
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function renderAllCards() {
+  const grid = document.getElementById('recipe-grid');
+  document.getElementById('grid-loading').style.display = 'none';
+  const existing = grid.querySelectorAll('.card');
+  existing.forEach(c => c.remove());
+
+  grid.innerHTML += _fetched.map((issue, i) => {
+    const { description } = parseBody(issue.body);
+    const preview = description.slice(0, 160) + (description.length > 160 ? '...' : '');
+    const color = COLORS[i % COLORS.length];
+    const author = issue.user ? issue.user.login : 'anonymous';
+    return `<div class="card ${color}" onclick="openRecipe(${i})">
+      <div class="card-title">${escHtml(issue.title)}</div>
+      <div class="card-preview">${escHtml(preview)}</div>
+      <div class="card-footer"><span class="card-author">— ${escHtml(author)}</span></div>
+    </div>`;
+  }).join('');
+}
+
+function openRecipe(i) {
+  const issue = _fetched[i];
+  const { ingredients, description } = parseBody(issue.body);
+  const author = issue.user ? issue.user.login : 'anonymous';
+  document.getElementById('mLabel').textContent  = 'recipe';
+  document.getElementById('mTitle').textContent  = issue.title;
+  document.getElementById('mAuthor').textContent = '— ' + author;
+  document.getElementById('mIngs').innerHTML = ingredients.map(ing => `<li>${escHtml(ing)}</li>`).join('');
+  document.getElementById('mBody').innerHTML = description
+    .split(/\n\n+/)
+    .map(p => `<p style="margin-bottom:1em">${escHtml(p)}</p>`).join('');
+  document.getElementById('recipeModal').classList.add('open');
+  setGiscusTerm(issue.title);
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('recipeModal'))
+    document.getElementById('recipeModal').classList.remove('open');
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('recipeModal').classList.remove('open');
+});
+
+function setGiscusTerm(term) {
+  const iframe = document.querySelector('iframe.giscus-frame');
+  if (iframe) {
+    iframe.contentWindow.postMessage({ giscus: { setConfig: { term } } }, 'https://giscus.app');
+  } else {
+    setTimeout(() => setGiscusTerm(term), 400);
+  }
+}
+
+/* render fakes immediately */
+renderAllCards();
+
+/* then try to load real ones from GitHub and prepend them */
+fetch('https://api.github.com/repos/kamchichi/Recipes_for_Life/issues?state=open&per_page=50')
+  .then(r => r.json())
+  .then(issues => {
+    const real = issues.filter(iss => !iss.pull_request && iss.body && iss.body.includes('<!-- recipe-for-life -->'));
+    if (real.length) {
+      _fetched = [...real, ...FAKE];
+      renderAllCards();
+    }
+  })
+  .catch(() => {});
+</script>
+
+<script src="https://giscus.app/client.js"
+        data-repo="kamchichi/Recipes_for_Life"
+        data-repo-id="R_kgDOS-4bKw"
+        data-category="General"
+        data-category-id="DIC_kwDOS-4bK84C_cmD"
+        data-mapping="specific"
+        data-term="welcome"
+        data-strict="0"
+        data-reactions-enabled="0"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="light_tritanopia"
+        data-lang="en"
+        crossorigin="anonymous"
+        async>
+</script>
+</body>
+</html>

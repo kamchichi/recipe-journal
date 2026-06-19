@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Recipe Book</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+  <style>
+
+  @font-face { font-family: 'Memory'; src: url('fonts/Memory.ttf') format('truetype'); }
+  @font-face { font-family: 'Austie'; src: url('fonts/Austie.ttf') format('truetype'); }
+  @font-face { font-family: 'Angel';  src: url('fonts/Angelica.ttf') format('truetype'); }
+  @font-face { font-family: 'Dingle'; src: url('fonts/Dingle.ttf') format('truetype'); }
+  @font-face { font-family: 'Lemon';   src: url('fonts/LemonRose.ttf') format('truetype'); }
+  @font-face { font-family: 'Identic'; src: url('fonts/Identic.otf') format('truetype'); }
+  @font-face { font-family: 'Coffee';   src: url('fonts/ShelterCoffee.otf') format('truetype'); }
+  @font-face { font-family: 'Melove'; src: url('fonts/Melove.ttf') format('truetype'); }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --paper:       #fdfdfa;
+    --paper-dark:  #f0e4ca;
+    --paper-left:  #fce7ea;
+    --ink:         #492d24;
+    --ink-soft:    #ed88a3;
+    --accent:      #f1a1be;
+    --accent-pale: #a88f7e;
+    --line:        #d4b896;
+    --line-left:   #e2d0b2;
+  }
+
+  html, body { width: 100%; height: 100%; }
+
+  body {
+    background: #2e2014;
+    background-image:
+      radial-gradient(ellipse at 30% 40%, #3d2a18 0%, transparent 55%),
+      radial-gradient(ellipse at 75% 65%, #1e1208 0%, transparent 55%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'Austie';
+    color: var(--ink);
+    padding: 24px;
+  }
+
+  /* ── BOOK ── */
+  .book {
+    position: relative;
+    display: flex;
+    width: min(1180px, 95vw);
+    height: min(780px, 88vh);
+    box-shadow:
+      -12px 0 30px rgba(0,0,0,0.5),
+      12px 0 30px rgba(0,0,0,0.5),
+      0 20px 60px rgba(0,0,0,0.6);
+    border-radius: 2px 4px 4px 2px;
+    animation: bookOpen 0.8s cubic-bezier(0.22,1,0.36,1) both;
+  }
+
+  @keyframes bookOpen {
+    from { opacity: 0; transform: scale(0.94) rotateX(4deg); }
+    to   { opacity: 1; transform: scale(1) rotateX(0deg); }
+  }
+
+  /* ── LEFT PAGE (form side) ── */
+  .page-left {
+    flex: 1;
+    background: var(--paper-left);
+    background-image:
+      repeating-linear-gradient(
+        to bottom,
+        transparent, transparent 31px,
+        var(--line-left) 31px, var(--line-left) 32px
+      );
+    border-radius: 2px 0 0 2px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* red margin line */
+  .page-left::before {
+    content: '';
+    position: absolute;
+    left: 80px; top: 0; bottom: 0;
+    width: 1px;
+    background: rgba(184,92,56,0.22);
+    z-index: 1;
+  }
+
+  /* page number */
+  .page-left::after {
+    content: '1';
+    position: absolute;
+    bottom: 22px; left: 56px;
+    font-family: 'Dingle', serif;
+    font-size: 12px;
+    color: var(--ink-soft);
+    opacity: 0.5;
+    z-index: 20;
+  }
+
+  /* ── RIGHT PAGE (blank lines) ── */
+  .page-right {
+    flex: 1;
+    background: var(--paper);
+    background-image:
+      repeating-linear-gradient(
+        to bottom,
+        transparent, transparent 31px,
+        var(--line) 31px, var(--line) 32px
+      );
+    border-radius: 0 4px 4px 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* page number */
+  .page-right::after {
+    content: '2';
+    position: absolute;
+    bottom: 22px; right: 56px;
+    font-family: 'Lemon', serif;
+    font-size: 12px;
+    color: var(--ink-soft);
+    opacity: 0.5;
+    z-index: 20;
+  }
+
+  /* ── FORM FIELDS (left page, absolutely positioned) ── */
+  /*
+    Left page: padding-left 56px, padding-right 48px
+    So form-content width = 50% of book - 56 - 48 = 50% - 104px
+    This matches the left page content area exactly.
+  */
+  .form-content {
+    position: absolute;
+    top: 52px;
+    left: 56px;
+    width: calc(50% - 104px);
+    z-index: 10;
+  }
+
+  .section-label {
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .recipe-title-input {
+    width: 100%;
+    border: none;
+    border-bottom: 1.5px solid var(--line);
+    background: transparent;
+    font-family: 'Dingle', serif;
+    font-size: 50px;
+    color: var(--ink);
+    padding: 4px 0 6px;
+    outline: none;
+    transition: border-color 0.25s;
+    margin-bottom: 18px;
+    display: block;
+  }
+  .recipe-title-input::placeholder { color: var(--accent-pale); }
+  .recipe-title-input:focus { border-color: var(--accent); }
+
+  .ingredients-list { list-style: none; margin-bottom: 2px; }
+
+  .ingredient-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .ing-bullet {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.65;
+    flex-shrink: 0;
+  }
+
+  .ingredient-input {
+    flex: 1;
+    border: none;
+    border-bottom: 1px dashed var(--line);
+    background: transparent;
+    font-family: 'Dingle', serif;
+    font-size: 20px;
+    color: var(--ink);
+    padding: 2px 0 4px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .ingredient-input::placeholder { color: var(--accent-pale); font-style: italic; }
+  .ingredient-input:focus { border-color: var(--accent); border-style: solid; }
+
+  .ing-remove {
+    background: none; border: none;
+    color: var(--line); font-size: 20px;
+    cursor: pointer; padding: 0;
+    transition: color 0.2s; line-height: 1;
+    flex-shrink: 0;
+  }
+  .ing-remove:hover { color: var(--accent); }
+
+  .add-ing-btn {
+    background: none;
+    border: 1px dashed var(--line);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    margin-top: 6px;
+    margin-bottom: 14px;
+    transition: border-color 0.2s, color 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .add-ing-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── PHOTOS ── */
+  .photo-strip {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin: 10px 0 6px;
+  }
+  .photo-thumb {
+    position: relative; width: 72px; height: 72px;
+    border-radius: 4px; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    flex-shrink: 0;
+    transform: rotate(-1.5deg);
+    transition: transform 0.2s;
+  }
+  .photo-thumb:nth-child(even) { transform: rotate(1.2deg); }
+  .photo-thumb:hover { transform: rotate(0deg) scale(1.06); z-index: 2; }
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-thumb-remove {
+    position: absolute; top: 2px; right: 2px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: rgba(0,0,0,0.55); color: #fff;
+    border: none; font-size: 10px; line-height: 16px; text-align: center;
+    cursor: pointer; display: none; padding: 0;
+  }
+  .photo-thumb:hover .photo-thumb-remove { display: block; }
+  .add-photo-btn {
+    background: none;
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 6px; padding: 4px 10px;
+    font-family: 'Courier New', monospace; font-size: 9px;
+    letter-spacing: 0.06em; color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .add-photo-btn:hover { border-color: rgba(255,255,255,0.4); color: rgba(255,255,255,0.85); }
+
+  /* ── FLOWING DESCRIPTION (starts on left page, continues to right page) ── */
+  .flowing-area {
+    position: absolute;
+    top: 52px;        
+    left: 56px;
+    right: 56px;
+    bottom: 64px;
+    column-count: 2;
+    column-gap: 96px;
+    column-fill: auto; 
+    overflow: hidden;
+    z-index: 5;
+  }
+
+  /* invisible spacer that occupies the form area in column 1,
+     pushing text to start below the form on the left page */
+  .col-spacer {
+    pointer-events: none;
+   
+  }
+
+  .flowing-text {
+    outline: none;
+    font-family: 'Dingle', serif;
+    font-size: 24px;
+    line-height: 32px;
+    color: var(--ink);
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+
+  /* placeholder via pseudo-element */
+  .flowing-text:empty::before {
+    content: attr(data-placeholder);
+    color: var(--accent-pale);
+    font-style: italic;
+    pointer-events: none;
+  }
+
+  /* ── SAVE BUTTON ── */
+  .save-btn {
+    position: absolute;
+    bottom: 20px;
+    right: 56px;
+    z-index: 20;
+    padding: 5px 28px;
+    background: var(--accent);
+    border: none;
+    border-radius: 25px;
+    font-family: 'Dingle', serif;
+    font-size: 28px;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 #8a3e22;
+    transition: transform 0.12s, box-shadow 0.12s;
+    letter-spacing: 0.03em;
+  }
+  .save-btn:hover  { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 #8a3e22; }
+  .save-btn:active { transform: translate(2px,2px);   box-shadow: 1px 1px 0 #8a3e22; }
+
+  /* ── CONTROLS ── */
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    margin-bottom: 16px;
+    padding: 10px 20px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 40px;
+    border: 1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(6px);
+  }
+
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .control-label {
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-right: 4px;
+  }
+
+  .font-btn {
+    background: none;
+    border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 17px;
+    color: rgba(255,255,255,0.55);
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+    line-height: 1.2;
+  }
+  .font-btn:hover { border-color: rgba(255,255,255,0.4); color: rgba(255,255,255,0.85); }
+  .font-btn.active {
+    border-color: var(--accent);
+    color: #fff;
+    background: rgba(241,161,190,0.18);
+  }
+
+  .divider {
+    width: 1px;
+    height: 22px;
+    background: rgba(255,255,255,0.12);
+  }
+
+  .color-btn {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.2s;
+    outline: none;
+    position: relative;
+  }
+  .color-btn:hover { transform: scale(1.15); }
+  .color-btn.active {
+    border-color: #fff;
+    transform: scale(1.15);
+  }
+  .color-btn.active::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(0,0,0,0.18);
+  }
+
+  </style>
+</head>
+<body>
+
+
+
+<!-- font & paper controls -->
+<div class="controls">
+  <div class="control-group">
+    <span class="control-label">font</span>
+    <button class="font-btn"        data-font="Dingle"  style="font-family:'Dingle'">Aa</button>
+    <button class="font-btn"        data-font="Coffee"  style="font-family:'Coffee'">Aa</button>
+    <button class="font-btn"        data-font="Angel"   style="font-family:'Angel'">Aa</button>
+    <button class="font-btn"        data-font="Identic" style="font-family:'Identic'">Aa</button>
+    <button class="font-btn"        data-font="Lemon"   style="font-family:'Lemon'">Aa</button>
+    <button class="font-btn"        data-font="Melove"  style="font-family:'Melove'">Aa</button>
+
+  </div>
+  <div class="divider"></div>
+  <div class="control-group">
+    <span class="control-label">paper</span>
+    <button class="color-btn active" data-theme="pink"   style="background:#fce7ea" title="pink"></button>
+    <button class="color-btn"        data-theme="yellow" style="background:#fdf3c0" title="yellow"></button>
+    <button class="color-btn"        data-theme="blue"   style="background:#d6eaf8" title="blue"></button>
+  </div>
+  <div class="divider"></div>
+  <div class="control-group">
+    <span class="control-label">photo</span>
+    <button class="add-photo-btn" onclick="document.getElementById('photoInput').click()">+ add</button>
+    <input type="file" id="photoInput" accept="image/*" multiple style="display:none" onchange="handlePhotos(this)">
+  </div>
+</div>
+
+<div class="book">
+  <!-- Page backgrounds -->
+  <div class="page-left"></div>
+  <div class="page-right"></div>
+
+  <!-- Form fields, anchored to left page -->
+  <div class="form-content" id="formContent">
+    <div class="section-label">recipe №<span id="recipeNumber">1</span></div>
+
+    <input
+      class="recipe-title-input"
+      type="text"
+      id="recipeTitle"
+      placeholder="A recipe for what?"
+      maxlength="100"
+    />
+
+    <div class="section-label">ingredients</div>
+    <ul class="ingredients-list" id="ingredientsList">
+      <li class="ingredient-row">
+        <div class="ing-bullet"></div>
+        <input class="ingredient-input" type="text" placeholder="what do i need?..."/>
+        <button class="ing-remove" onclick="removeIng(this)">×</button>
+      </li>
+    </ul>
+    <button class="add-ing-btn" onclick="addIngredient()">+ add ingredient</button>
+
+    <div class="photo-strip" id="photoStrip"></div>
+
+    <div class="section-label">preparation &amp; description</div>
+  </div>
+
+  <!-- Description — flows left page → right page automatically.
+       col-spacer pushes text below the form on the left; right column starts from top. -->
+  <div class="flowing-area" id="flowingArea">
+    <div class="col-spacer" id="colSpacer"></div>
+    <div
+      class="flowing-text"
+      id="descArea"
+      contenteditable="true"
+      data-placeholder="Describe in detail this life experience..."
+    ></div>
+  </div>
+
+  <button class="save-btn" id="saveBtn" onclick="saveRecipe()">Save Recipe</button>
+</div>
+
+<script>
+  /* Set the spacer height = (bottom of form fields) - (top of flowing-area = 52px),
+     snapped to the 32px ruled-line grid so text aligns with page lines. */
+  function positionFlowingArea() {
+    const form   = document.getElementById('formContent');
+    const spacer = document.getElementById('colSpacer');
+    const book   = document.querySelector('.book');
+    const formBottom  = form.getBoundingClientRect().bottom;
+    const bookTop     = book.getBoundingClientRect().top;
+    const areaTop     = bookTop + 52; 
+    const raw         = formBottom - areaTop + 8;
+    spacer.style.height = (Math.ceil(raw / 32) * 32) + 'px';
+  }
+
+  window.addEventListener('load', positionFlowingArea);
+  window.addEventListener('resize', positionFlowingArea);
+
+  function addIngredient(value = '') {
+    const list = document.getElementById('ingredientsList');
+    const li = document.createElement('li');
+    li.className = 'ingredient-row';
+    li.innerHTML =
+      '<div class="ing-bullet"></div>' +
+      '<input class="ingredient-input" type="text" placeholder="add an ingredient..." value="' + value + '"/>' +
+      '<button class="ing-remove" onclick="removeIng(this)">×</button>';
+    list.appendChild(li);
+    positionFlowingArea();
+    li.querySelector('input').focus();
+  }
+
+  function removeIng(btn) {
+    if (document.querySelectorAll('.ingredient-row').length === 1) return;
+    btn.closest('.ingredient-row').remove();
+    positionFlowingArea();
+  }
+
+  function getRecipes() {
+    try { return JSON.parse(localStorage.getItem('recipes')) || []; }
+    catch { return []; }
+  }
+
+  /* ── PHOTOS ── */
+  var _photos = [];
+
+  function compressImage(file, cb) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var img = new Image();
+      img.onload = function() {
+        var MAX = 480;
+        var w = img.width, h = img.height;
+        if (w > h) { if (w > MAX) { h = h * MAX / w; w = MAX; } }
+        else        { if (h > MAX) { w = w * MAX / h; h = MAX; } }
+        var c = document.createElement('canvas');
+        c.width = Math.round(w); c.height = Math.round(h);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        cb(c.toDataURL('image/jpeg', 0.68));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function renderPhotoStrip() {
+    var strip = document.getElementById('photoStrip');
+    strip.innerHTML = _photos.map(function(src, i) {
+      return '<div class="photo-thumb">'
+        + '<img src="' + src + '">'
+        + '<button class="photo-thumb-remove" onclick="removePhoto(' + i + ')">×</button>'
+        + '</div>';
+    }).join('');
+    positionFlowingArea();
+  }
+
+  function removePhoto(i) {
+    _photos.splice(i, 1);
+    renderPhotoStrip();
+  }
+
+  function handlePhotos(input) {
+    var files = Array.from(input.files).slice(0, 3 - _photos.length);
+    var pending = files.length;
+    if (!pending) return;
+    files.forEach(function(f) {
+      compressImage(f, function(data) {
+        _photos.push(data);
+        pending--;
+        if (!pending) renderPhotoStrip();
+      });
+    });
+    input.value = '';
+  }
+
+  function saveRecipe() {
+    const title = document.getElementById('recipeTitle').value.trim();
+    if (!title) {
+      const inp = document.getElementById('recipeTitle');
+      inp.style.borderColor = '#b85c38';
+      inp.focus();
+      setTimeout(() => inp.style.borderColor = '', 1500);
+      return;
+    }
+
+    const description = document.getElementById('descArea').innerText.trim();
+    const ingredients  = [...document.querySelectorAll('.ingredient-input')]
+      .map(i => i.value.trim()).filter(Boolean);
+
+    const recipes = getRecipes();
+    recipes.unshift({
+      id: Date.now(),
+      title, ingredients, description,
+      photos: _photos.slice(),
+      date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+    });
+    localStorage.setItem('recipes', JSON.stringify(recipes));
+
+    /* reset form */
+    document.getElementById('recipeTitle').value = '';
+    document.getElementById('descArea').innerText  = '';
+    document.getElementById('ingredientsList').innerHTML =
+      '<li class="ingredient-row">' +
+        '<div class="ing-bullet"></div>' +
+        '<input class="ingredient-input" type="text" placeholder="e.g. a cup of silence..."/>' +
+        '<button class="ing-remove" onclick="removeIng(this)">×</button>' +
+      '</li>';
+
+    _photos = [];
+    document.getElementById('photoStrip').innerHTML = '';
+    document.getElementById('recipeNumber').textContent = getRecipes().length + 1;
+    positionFlowingArea();
+
+    const btn = document.getElementById('saveBtn');
+    btn.textContent = '✓ Saved!';
+    setTimeout(() => btn.textContent = 'Save Recipe', 2000);
+  }
+
+  document.getElementById('recipeNumber').textContent = getRecipes().length + 1;
+
+  /* ── FONT SWITCHING ── */
+  const writingEls = () => [
+    document.getElementById('descArea'),
+    document.getElementById('recipeTitle'),
+    ...document.querySelectorAll('.ingredient-input'),
+  ];
+
+  document.querySelectorAll('.font-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.font-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const font = `'${btn.dataset.font}', serif`;
+      writingEls().forEach(el => { if (el) el.style.fontFamily = font; });
+    });
+  });
+
+  /* ── PAPER COLOUR SWITCHING ── */
+  const themes = {
+    pink: {
+      paperLeft: '#fce7ea', lineLeft: '#e2d0b2',
+      paper:     '#fdfdfa', line:     '#d4b896',
+    },
+    yellow: {
+      paperLeft: '#fdf8d8', lineLeft: '#e0d490',
+      paper:     '#fdfbec', line:     '#d9d098',
+    },
+    blue: {
+      paperLeft: '#d6eaf8', lineLeft: '#a8cde0',
+      paper:     '#eaf4fb', line:     '#a8ccd8',
+    },
+  };
+
+  document.querySelectorAll('.color-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const t = themes[btn.dataset.theme];
+      const r = document.documentElement.style;
+      r.setProperty('--paper-left', t.paperLeft);
+      r.setProperty('--line-left',  t.lineLeft);
+      r.setProperty('--paper',      t.paper);
+      r.setProperty('--line',       t.line);
+    });
+  });
+</script>
+</body>
+</html>
